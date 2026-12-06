@@ -1,6 +1,6 @@
 # USMT — Microsoft User State Migration Tool (`ScanState` & `LoadState`)
 
-
+Latest release: https://github.com/adktoolsmig/USMT/releases/tag/1.65.1
 
 **Microsoft User State Migration Tool (`USMT`)** is an enterprise **command-line profile and data migration suite** from the Windows Assessment and Deployment Kit (**Windows ADK**). Engineered for desktop deployment engineers, SCCM/MECM administrators, and IT refresh teams, it captures and restores user accounts, documents, desktop settings, registry configurations, and application states during **Windows 10 to Windows 11 upgrades**, PC hardware replacements, and Active Directory domain migrations.
 
