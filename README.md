@@ -1,12 +1,24 @@
-# USMT — Microsoft User State Migration Tool (`ScanState` & `LoadState`)
+# USMT — Microsoft User State Migration Tool
 
 Latest release: https://github.com/adktoolsmig/USMT/releases/tag/1.65.1
-
-**Microsoft User State Migration Tool (`USMT`)** is an enterprise **command-line profile and data migration suite** from the Windows Assessment and Deployment Kit (**Windows ADK**). Engineered for desktop deployment engineers, SCCM/MECM administrators, and IT refresh teams, it captures and restores user accounts, documents, desktop settings, registry configurations, and application states during **Windows 10 to Windows 11 upgrades**, PC hardware replacements, and Active Directory domain migrations.
-
-[Migration Flow](#user-state-migration-architecture) • [Command Recipes](#essential-usmt-command-recipes) • [XML Rulesets](#xml-migration-manifests) • [CLI Flags](#cli-reference) • [Troubleshooting & FAQ](#troubleshooting--faq)
-
 ---
+
+## Introduction
+
+USMT (User State Migration Tool) is a command-line framework from the Windows Assessment and Deployment Kit for migrating user profiles between Windows installations. Administrators use it during OS refreshes, hardware replacement, and large-scale Windows deployment projects to carry documents, desktop settings, browser favorites, mapped drives, and application configuration from a source machine to a destination machine. The toolchain is built around two binaries: ScanState, which captures user state into a compressed migration store, and LoadState, which writes that state back onto the target system. Both accept XML rule files that define exactly which files, registry keys, and user accounts are included or excluded, so migrations stay predictable instead of copying everything blindly.
+
+USMT fits several scenarios. Side-by-side migrations move data across machines or virtual disks; hardlink migrations on the same volume avoid copying entirely and are typical for in-place upgrade task sequences; offline migrations run from WinPE against a mounted Windows image that cannot boot. A space-estimation mode reports store size before capture begins, and stores can be encrypted or left uncompressed for inspection. Logging and progress verbosity switches make the capture and restore steps auditable.
+
+This documentation covers the capture and restore workflow, rule-file customization, and the operational details an IT team needs to build repeatable profile migration jobs that survive driver differences, domain changes, and multi-user machines. Each section stays close to the command line: USMT has no GUI of its own, so every operation is scripted.
+
+## Capturing and Restoring User State with ScanState and LoadState
+
+A migration job always starts with a capture on the source computer, run from an elevated prompt in the same architecture as the target OS. The simplest form relies on default rule files: `scanstate C:\store /auto /c /v:13 /l:C:\logs\scan.log`. The `/auto` switch loads MigDocs.xml, MigApp.xml, and MigUser.xml together; `/c` keeps the job running past individual file errors; `/v:13` and `/l` produce a verbose, timestamped log for later review. Add `/p` first to size the store, then `/encrypt:AES_256` and a key file when the data is sensitive.
+
+For an in-place upgrade on the same volume, switch to a hardlink store: `scanstate C:\store /hardlink /nocompress /auto /c`. Hardlinking replaces file copies with NTFS links, cutting migration time and disk use, but it only works when source and target share a volume. When the old installation cannot boot, run the capture offline from WinPE with `/offline:D:\Windows` against the mounted image instead of booting it.
+
+Restore with `loadstate C:\store /auto /c /l:C:\logs\load.log`, adding `/decrypt` for encrypted stores and `/hardlink` when restoring a hardlink store. LoadState must run before the migrated user logs on for the first time; otherwise the new profile is already stamped and state lands in a side folder. Restrict scope with `/uel:1` to skip accounts that never logged on, and always check the log for exit code 0 before decommissioning the source.
+
 
 ### User State Migration Architecture
 
