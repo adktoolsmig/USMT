@@ -1,7 +1,7 @@
-# USMT — Microsoft User State Migration Tool
+# USMT - Microsoft User State Migration Tool
 
-Latest release: https://github.com/adktoolsmig/USMT/releases/tag/1.65.1
----
+Download latest version from Releases:       
+https://github.com/stmig/USMT/releases/tag/v5.0
 
 ## Introduction
 
@@ -9,7 +9,7 @@ USMT (User State Migration Tool) is a command-line framework from the Windows As
 
 USMT fits several scenarios. Side-by-side migrations move data across machines or virtual disks; hardlink migrations on the same volume avoid copying entirely and are typical for in-place upgrade task sequences; offline migrations run from WinPE against a mounted Windows image that cannot boot. A space-estimation mode reports store size before capture begins, and stores can be encrypted or left uncompressed for inspection. Logging and progress verbosity switches make the capture and restore steps auditable.
 
-This documentation covers the capture and restore workflow, rule-file customization, and the operational details an IT team needs to build repeatable profile migration jobs that survive driver differences, domain changes, and multi-user machines. Each section stays close to the command line: USMT has no GUI of its own, so every operation is scripted.
+This documentation covers the capture and restore workflow, rule-file customization, and the operational details an IT team needs to build repeatable profile migration jobs that survive driver differences, domain changes, and multi-user machines. Each section stays close to the command line: USMT has no GUI of its own, so every operation is scripted
 
 ## Capturing and Restoring User State with ScanState and LoadState
 
